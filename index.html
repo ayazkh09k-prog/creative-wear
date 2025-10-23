@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Creative Wear — Marketplace (Demo)</title>
+  <style>
+    :root{
+      --bg:#f4f6f9;
+      --card:#fff;
+      --primary:#ff5a5f;
+      --muted:#6b7280;
+      --shadow: 0 8px 30px rgba(15,23,42,0.06);
+      --radius:12px;
+      --maxw:1200px;
+      font-family: "Noto Sans Bengali", "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      padding:20px;
+      display:flex;
+      justify-content:center;
+      color:#0b1220;
+    }
+    .site{ width:100%; max-width:var(--maxw); }
+
+    /* top bar */
+    .topbar{
+      display:flex;
+      align-items:center;
+      gap:16px;
+      margin-bottom:18px;
+    }
+    .logo-box{
+      width:72px; height:72px;
+      border-radius:14px;
+      background:linear-gradient(135deg,#fff,#fafafa);
+      border:2px dashed #e2e8f0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--muted);
+      font-weight:800;
+      font-size:14px;
+    }
+    .brand-info{ flex:1; }
+    .brand-info h1{ margin:0; font-size:20px; letter-spacing:.3px }
+    .brand-info p{ margin:2px 0 0 0; color:var(--muted); font-size:13px }
+
+    .top-actions{ display:flex; gap:10px; align-items:center; }
+    .btn{
+      background:var(--primary);
+      color:white;
+      border:none;
+      padding:10px 12px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:700;
+      box-shadow:var(--shadow);
+    }
+    .btn.ghost{
+      background:transparent; color:var(--muted); border:1px solid #e6eef9; padding:8px 10px;
+    }
+
+    /* search / categories */
+    .controls{
+      display:flex;
+      gap:12px;
+      margin-bottom:18px;
+      align-items:center;
+    }
+    .search{
+      flex:1;
+      display:flex;
+    }
+    .search input{
+      width:100%;
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid #e6eef5;
+      outline:none;
+      background:white;
+    }
+    .categories{ display:flex; gap:8px; flex-wrap:wrap; }
+    .cat{ background:white; padding:8px 10px; border-radius:8px; border:1px solid #eef2f7; font-size:13px; cursor:pointer; }
+
+    /* layout */
+    .main{
+      display:flex;
+      gap:18px;
+    }
+    .left{
+      flex:1;
+    }
+    .right{
+      width:320px;
+      min-width:260px;
+    }
+
+    /* hero */
+    .hero{
+      background:linear-gradient(180deg, #fff, #fff);
+      border-radius:14px;
+      padding:18px;
+      margin-bottom:18px;
+      box-shadow:var(--shadow);
+      display:flex;
+      gap:16px;
+      align-items:center;
+    }
+    .hero .text h2{ margin:0 0 6px 0 }
+    .hero .text p{ margin:0; color:var(--muted); font-size:14px }
+    .hero img{ width:220px; height:120px; object-fit:cover; border-radius:10px; }
+
+    /* product grid (daraz style) */
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+      gap:14px;
+    }
+    .prod{
+      background:var(--card);
+      border-radius:12px;
+      padding:10px;
+      box-shadow:var(--shadow);
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      transition:transform .14s ease;
+    }
+    .prod:hover{ transform:translateY(-6px) }
+    .prod .img{ width:100%; height:180px; border-radius:10px; background:#f3f6fa; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .prod .img img{ width:100%; height:100%; object-fit:cover; display:block; }
+    .prod .title{ font-weight:700; font-size:14px; min-height:36px }
+    .prod .price{ color:var(--primary); font-weight:800 }
+    .prod .meta{ display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .prod .actions{ display:flex; gap:8px; }
+
+    /* right sidebar (featured / account) */
+    .card{
+      background:var(--card); border-radius:12px; padding:12px; box-shadow:var(--shadow);
+    }
+    .account-buttons{ display:flex; gap:8px; margin-top:8px; flex-direction:column; }
+    .small{ padding:8px 10px; border-radius:8px; border:1px solid #eef2f7; background:transparent; cursor:pointer; }
+
+    /* footer */
+    footer{ margin-top:18px; text-align:center; color:var(--muted); font-size:13px; }
+
+    /* modal */
+    .modal{
+      position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:999;
+      background:rgba(6,7,10,0.45); padding:18px;
+    }
+    .modal.show{ display:flex; }
+    .modal-card{
+      width:100%; max-width:920px; background:var(--card); border-radius:12px; padding:16px; box-shadow:0 18px 60px rgba(3,9,23,0.3); display:flex; gap:16px;
+    }
+    .modal-left{ width:52%; min-width:260px; }
+    .modal-left img{ width:100%; height:360px; object-fit:cover; border-radius:10px; }
+    .modal-right{ flex:1; display:flex; flex-direction:column; gap:10px; }
+
+    .close-x{ margin-left:auto; }
+
+    /* form styles */
+    .form-row{ display:flex; gap:8px; margin-top:8px; }
+    .form-row input, .form-row textarea, .form-row select{
+      width:100%; padding:10px; border-radius:8px; border:1px solid #e6eef7; outline:none; font-size:14px;
+    }
+    .label{ font-size:13px; color:var(--muted); }
+
+    /* responsive */
+    @media (max-width:980px){
+      .modal-card{ flex-direction:column; }
+      .modal-left img{ height:260px; }
+      .right{ display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="site">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="logo-box" id="logoBox">Logo</div> <!-- এখানে পরে তুমি img বসাবে -->
+      <div class="brand-info">
+        <h1>Creative Wear</h1>
+        <p>Daraz style marketplace — Demo</p>
+      </div>
+      <div class="top-actions">
+        <button class="small" onclick="openLogin()">Login / Register</button>
+        <button class="btn" onclick="openCart()">Cart (0)</button>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <div class="search">
+        <input id="search" placeholder="প্রোডাক্ট খুঁজুন — নাম/ক্যাটাগরি টাইপ করুন"/>
+      </div>
+      <div class="categories" id="cats">
+        <div class="cat" onclick="filterBy('All')">All</div>
+        <div class="cat" onclick="filterBy('T-Shirt')">T-Shirt</div>
+        <div class="cat" onclick="filterBy('Cake')">Cake</div>
+        <div class="cat" onclick="filterBy('Shoes')">Shoes</div>
+        <div class="cat" onclick="filterBy('Accessories')">Accessories</div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="left">
+        <div class="hero card">
+          <div class="text">
+            <h2>Creative Wear — তোমার অনলাইন শপ</h2>
+            <p>লোগো পরে বসাবেন। এখানে প্রোডাক্ট দেখাও, ক্লিক করলে ডিটেইল ও 'Order Now' ফর্ম আসবে।</p>
+          </div>
+          <img src="https://via.placeholder.com/520x300?text=Creative+Wear+Cover" alt="cover">
+        </div>
+
+        <!-- PRODUCTS GRID -->
+        <div class="grid" id="productGrid">
+          <!-- filled by JS -->
+        </div>
+      </div>
+
+      <aside class="right">
+        <div class="card">
+          <h3>Account</h3>
+          <p class="label">Login or register to place orders quickly</p>
+          <div class="account-buttons">
+            <button class="small" onclick="openLogin()">Login / Register</button>
+            <button class="small" onclick="alert('Facebook OAuth placeholder — ধরা হবে ব্যবহারকারী Facebook দিয়ে লগইন করেছে')">Login with Facebook</button>
+          </div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="card">
+          <h3>Featured</h3>
+          <p class="label">কিছু হাইলাইট প্রোডাক্ট</p>
+          <div style="display:flex;gap:8px;margin-top:8px;flex-direction:column">
+            <div style="display:flex;gap:8px;align-items:center">
+              <img src=c:\Users\user\Downloads\7e7a168d-fbda-4e39-867d-bd0ff9b5e670.jpg" style="width:60px;height:60px;border-radius:8px;object-fit:cover">
+              <div><strong>ক্রিয়েটিভ টি-শার্ট</strong><div style="color:var(--muted);font-size:13px">৳450</div></div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <img src="https://via.placeholder.com/60x60?text=F2" style="width:60px;height:60px;border-radius:8px;object-fit:cover">
+              <div><strong>olive culur Shirt</strong><div style="color:var(--muted);font-size:13px">৳1200</div></div>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+
+    <footer>© <span id="yr"></span> Creative Wear — Demo</footer>
+  </div>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div id="prodModal" class="modal" onclick="backdropClose(event,'prodModal')">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="modal-left">
+        <img id="prodImg" src="https://via.placeholder.com/600x400" alt="product">
+      </div>
+      <div class="modal-right">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div>
+            <div id="prodTitle" style="font-weight:800;font-size:18px">Product Title</div>
+            <div id="prodCat" style="color:var(--muted);font-size:13px">Category</div>
+          </div>
+          <button class="small close-x" onclick="closeModal('prodModal')">Close</button>
+        </div>
+
+        <div style="margin-top:8px;font-size:20px;color:var(--primary);font-weight:900" id="prodPrice">৳0</div>
+
+        <div style="margin-top:6px;color:var(--muted)" id="prodDesc">Full description ...</div>
+
+        <div style="margin-top:10px" id="deliveryInfo" class="label">Delivery charge: (ক্লিক করে দেখুন বিস্তারিত)</div>
+
+        <div style="margin-top:14px; display:flex; gap:8px;">
+          <button class="btn" onclick="openOrder()">Order Now</button>
+          <button class="small" onclick="addToCartDemo()">Add to Cart</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN / REGISTER MODAL -->
+  <div id="authModal" class="modal" onclick="backdropClose(event,'authModal')">
+    <div class="modal-card" style="max-width:640px;">
+      <div style="flex:1">
+        <h3 id="authTitle">Login / Register</h3>
+        <p class="label">ফোন, ইমেইল বা Facebook দিয়ে রেজিস্টার/লগইন (ডেমো) </p>
+
+        <div style="margin-top:10px">
+          <div class="label">Phone number</div>
+          <input id="authPhone" placeholder="01XXXXXXXXX" />
+        </div>
+
+        <div style="margin-top:10px">
+          <div class="label">OR Email</div>
+          <input id="authEmail" placeholder="you@example.com" />
+        </div>
+
+        <div style="margin-top:10px; display:flex; gap:8px;">
+          <button class="btn" onclick="doAuth()">Submit</button>
+          <button class="small" onclick="closeModal('authModal')">Cancel</button>
+        </div>
+
+        <div style="margin-top:12px;color:var(--muted);font-size:13px">
+          (এই ডেমো ভার্সনে ডাটাবেজ নেই; সাবমিট করলে ব্রাউজারে লোকাল স্টোরেজে নাম/ফোন সেভ করা হবে।)
+        </div>
+      </div>
+      <div style="width:220px; margin-left:12px;">
+        <div style="background:#fbfafc;border-radius:10px;padding:12px;">
+          <div style="font-weight:800">Login with</div>
+          <div style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
+            <button class="small" onclick="alert('Facebook OAuth placeholder')">Facebook</button>
+            <button class="small" onclick="alert('Google OAuth placeholder')">Google</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER FORM MODAL -->
+  <div id="orderModal" class="modal" onclick="backdropClose(event,'orderModal')">
+    <div class="modal-card" style="max-width:600px;">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px">
+          <h3 style="margin:0">Order Form</h3>
+          <button class="small close-x" onclick="closeModal('orderModal')">Close</button>
+        </div>
+
+        <div style="margin-top:8px" id="orderForProd">Ordering: <strong id="orderProdName"></strong></div>
+
+        <div style="margin-top:10px">
+          <div class="label">Name</div>
+          <input id="oName" placeholder="আপনার নাম" />
+        </div>
+        <div style="margin-top:10px">
+          <div class="label">Phone</div>
+          <input id="oPhone" placeholder="01XXXXXXXXX" />
+        </div>
+        <div style="margin-top:10px">
+          <div class="label">Address</div>
+          <textarea id="oAddress" placeholder="ডেলিভারি ঠিকানা" rows="3"></textarea>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <div style="flex:1">
+            <div class="label">Quantity</div>
+            <input id="oQty" type="number" value="1" min="1" />
+          </div>
+          <div style="width:140px">
+            <div class="label">Payment method</div>
+            <select id="oPay">
+              <option>Cash on Delivery</option>
+              <option>Bkash / Rocket (manual)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;display:flex;gap:8px;">
+          <button class="btn" onclick="submitOrder()">Confirm Order</button>
+          <button class="small" onclick="closeModal('orderModal')">Cancel</button>
+        </div>
+
+        <div style="margin-top:12px;color:var(--muted);font-size:13px">
+          (Order এখানে সাবমিট করলে একটি কনফার্মেশন দেখাবে — ডাটাবেজ নেই।)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CART (simple demo) -->
+  <div id="cartModal" class="modal" onclick="backdropClose(event,'cartModal')">
+    <div class="modal-card" style="max-width:700px;">
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <h3 style="margin:0">Cart</h3>
+          <button class="small" onclick="closeModal('cartModal')">Close</button>
+        </div>
+        <div id="cartList" style="margin-top:10px"></div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn" onclick="alert('Checkout placeholder — integrate payment/shipping')">Proceed to Checkout</button>
+          <button class="small" onclick="clearCart()">Clear Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== SAMPLE PRODUCTS ==========
+    const products = [
+      { id:'p1', title:'ক্রিয়েটিভ টি-শার্ট (Red)', price:450, desc:'Soft cotton, printed design, size S-L', img:'https://i.ibb.co/3rC7K2m/tshirt.jpg', category:'T-Shirt', delivery:60 },
+      { id:'p2', title:'কাস্টম কেক - চকলেট', price:1200, desc:'8 inch chocolate cake — custom text available', img:'https://i.ibb.co/4Ym8V6x/cake.jpg', category:'Cake', delivery:120 },
+      { id:'p3', title:'স্পোর্টস শু', price:2200, desc:'Running shoes, size 39-45', img:'https://i.ibb.co/ZGKhZ8H/shoes.jpg', category:'Shoes', delivery:100 },
+      { id:'p4', title:'ফ্যাশনাল ক্যাপ', price:250, desc:'Stylish cap with embroidery', img:'https://via.placeholder.com/600x400?text=Cap', category:'Accessories', delivery:40 },
+      { id:'p5', title:'বাচ্চাদের টি-শার্ট', price:300, desc:'Kids soft cotton tee', img:'https://via.placeholder.com/600x400?text=Kids+T-Shirt', category:'Kids', delivery:50 },
+    ];
+
+    // render products
+    const grid = document.getElementById('productGrid');
+    function render(list){
+      grid.innerHTML = '';
+      list.forEach(p=>{
+        const box = document.createElement('div');
+        box.className = 'prod';
+        box.innerHTML = `
+          <div class="img"><img src="${p.img}" alt="${escape(p.title)}"></div>
+          <div class="title">${escape(p.title)}</div>
+          <div class="meta"><div class="price">৳ ${num(p.price)}</div><div style="color:var(--muted);font-size:13px">${p.category}</div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div style="color:var(--muted);font-size:13px">${p.desc.substring(0,48)}...</div>
+            <div class="actions">
+              <button class="small" onclick="openProduct('${p.id}')">View</button>
+              <button class="btn" onclick="openProduct('${p.id}')">Details</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(box);
+      });
+    }
+    render(products);
+
+    // search & filter
+    document.getElementById('search').addEventListener('input', e=>{
+      const q = e.target.value.toLowerCase();
+      render(products.filter(p => p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.category.toLowerCase().includes(q)));
+    });
+    function filterBy(cat){
+      if(cat==='All') render(products);
+      else render(products.filter(p => p.category === cat));
+    }
+
+    // util
+    function num(x){ return x.toLocaleString(); }
+    function escape(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    // product modal
+    let activeProd = null;
+    function openProduct(id){
+      const p = products.find(x=>x.id===id);
+      if(!p) return;
+      activeProd = p;
+      document.getElementById('prodImg').src = p.img;
+      document.getElementById('prodTitle').innerText = p.title;
+      document.getElementById('prodCat').innerText = p.category;
+      document.getElementById('prodPrice').innerText = '৳ ' + num(p.price);
+      document.getElementById('prodDesc').innerText = p.desc;
+      // delivery initially hidden as text; show exact charge here (per requirement)
+      document.getElementById('deliveryInfo').innerText = 'Delivery charge: ৳ ' + num(p.delivery) + ' (প্রোডাক্ট ডিটেইল দেখাতে হয়েছে)';
+      showModal('prodModal');
+    }
+
+    // open/close modal helpers
+    function showModal(id){ document.getElementById(id).classList.add('show'); }
+    function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+    function backdropClose(e,id){ if(e.target.id === id) closeModal(id); }
+
+    // login/register (demo)
+    function openLogin(){ showModal('authModal'); }
+    function doAuth(){
+      const phone = document.getElementById('authPhone').value.trim();
+      const email = document.getElementById('authEmail').value.trim();
+      if(!phone && !email){ alert('ফোন বা ইমেইল দিতে হবে।'); return; }
+      // save small demo info
+      const user = { phone: phone || null, email: email || null };
+      localStorage.setItem('cw_user', JSON.stringify(user));
+      alert('Logged in (demo): ' + (phone || email));
+      closeModal('authModal');
+    }
+
+    // order form
+    function openOrder(){
+      if(!activeProd){ alert('কনটেক্সট লস — প্রথমে প্রোডাক্ট খুলুন'); return; }
+      document.getElementById('orderProdName').innerText = activeProd.title + ' — (৳' + num(activeProd.price) + ')';
+      document.getElementById('oQty').value = 1;
+      // prefill phone if logged in
+      const u = JSON.parse(localStorage.getItem('cw_user') || 'null');
+      if(u && u.phone) document.getElementById('oPhone').value = u.phone;
+      if(u && u.email) document.getElementById('oName').value = u.email.split('@')[0];
+      showModal('orderModal');
+    }
+
+    function submitOrder(){
+      const name = document.getElementById('oName').value.trim();
+      const phone = document.getElementById('oPhone').value.trim();
+      const addr = document.getElementById('oAddress').value.trim();
+      const qty = parseInt(document.getElementById('oQty').value || '1');
+      if(!name || !phone || !addr){ alert('নাম, ফোন ও ঠিকানা অবশ্যই লাগবে'); return; }
+      // calculate total (demo)
+      const prod = activeProd;
+      const subtotal = prod.price * qty;
+      const delivery = prod.delivery;
+      const total = subtotal + delivery;
+      // show confirmation
+      alert(
+        'Order Confirmed (demo)\n\nProduct: ' + prod.title +
+        '\nQty: ' + qty +
+        '\nSubtotal: ৳' + num(subtotal) +
+        '\nDelivery: ৳' + num(delivery) +
+        '\nTotal: ৳' + num(total) +
+        '\n\nName: ' + name + '\nPhone: ' + phone + '\nAddress: ' + addr +
+        '\n\nNote: This is a demo static site — integrate backend to store orders.'
+      );
+      closeModal('orderModal');
+      closeModal('prodModal');
+    }
+
+    // cart (demo simple)
+    let cart = [];
+    function addToCartDemo(){
+      if(!activeProd) return;
+      cart.push(activeProd);
+      alert('Added to cart (demo): ' + activeProd.title);
+      closeModal('prodModal');
+    }
+    function openCart(){
+      const cl = document.getElementById('cartList');
+      cl.innerHTML = '';
+      if(cart.length === 0) cl.innerHTML = '<div style="color:var(--muted)">Cart খালি</div>';
+      else {
+        cart.forEach((p, i)=>{
+          const el = document.createElement('div');
+          el.style.display='flex'; el.style.justifyContent='space-between'; el.style.marginBottom='8px';
+          el.innerHTML = `<div>${escape(p.title)} <div style="color:var(--muted);font-size:13px">৳ ${num(p.price)}</div></div>
+                          <div><button class="small" onclick="removeFromCart(${i})">Remove</button></div>`;
+          cl.appendChild(el);
+        });
+      }
+      showModal('cartModal');
+    }
+    function removeFromCart(i){ cart.splice(i,1); openCart(); }
+    function clearCart(){ cart=[]; openCart(); }
+
+    // order modal close helper
+    function closeModalById(id){ closeModal(id); }
+
+    // general close
+    function closeModalAll(){ ['prodModal','authModal','orderModal','cartModal'].forEach(closeModal); }
+
+    // set year
+    document.getElementById('yr').innerText = new Date().getFullYear();
+
+    // allow logo replacement later — placeholder function
+    // to replace logo, from console or later code: document.getElementById('logoBox').innerHTML = '<img src="YOUR_URL" style="width:72px;height:72px;border-radius:12px;object-fit:cover">';
+  </script>
+</body>
+</html>
